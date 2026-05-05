@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wort-Schatz — Révision interactive</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Literata:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #1F5C99;
+    --blue-light: #D6E8F7;
+    --green: #1A7A4A;
+    --green-light: #D6F0E2;
+    --orange: #C05A00;
+    --orange-light: #FDE8CC;
+    --purple: #5C2D91;
+    --purple-light: #EAD7F5;
+    --red: #A81C1C;
+    --red-light: #FAD7D7;
+    --teal: #006666;
+    --teal-light: #CCF0F0;
+    --gold: #8B6914;
+    --gold-light: #FFF8DC;
+    --grey: #F3F4F6;
+    --dark: #1a1a2e;
+    --ink: #2C2C3E;
+    --paper: #FAFAF8;
+    --muted: #888;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Literata', Georgia, serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--dark);
+    color: white;
+    padding: 2.5rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: rgba(31,92,153,0.25);
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 30%;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(26,122,74,0.15);
+  }
+  .header-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  .header-tag {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 0.6rem;
+  }
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 0.4rem;
+  }
+  header h1 span { color: #64B5F6; }
+  .header-sub {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.55);
+    font-style: italic;
+    margin-bottom: 1.4rem;
+  }
+  .meta-row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 0.5rem;
+  }
+  .meta-field {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .meta-field label {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.45);
+  }
+  .meta-field input {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    color: white;
+    font-family: 'Literata', serif;
+    font-size: 0.9rem;
+    padding: 0.3rem 0.7rem;
+    outline: none;
+    width: 160px;
+    transition: border-color 0.2s;
+  }
+  .meta-field input:focus { border-color: #64B5F6; }
+
+  /* ── BLOOM LEGEND ── */
+  .bloom-legend {
+    max-width: 860px;
+    margin: 1.4rem auto 0;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding: 0 2rem;
+  }
+  .bloom-pill {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 0.28rem 0.75rem;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+    white-space: nowrap;
+  }
+  .bloom-pill.active { opacity: 1; transform: translateY(-1px); }
+  .bloom-pill.inactive { opacity: 0.35; }
+
+  /* ── PROGRESS ── */
+  .progress-bar-wrap {
+    max-width: 860px;
+    margin: 1.2rem auto 0;
+    padding: 0 2rem;
+  }
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+  .progress-track {
+    height: 6px;
+    background: #E5E7EB;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--teal));
+    border-radius: 99px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  /* ── MAIN ── */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* ── SECTION ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.4rem;
+    border-radius: var(--radius);
+    margin-bottom: 1.5rem;
+    margin-top: 2.5rem;
+  }
+  .section-header:first-of-type { margin-top: 0; }
+  .section-emoji { font-size: 1.4rem; }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+  }
+  .section-desc {
+    font-size: 0.82rem;
+    opacity: 0.75;
+    font-style: italic;
+    margin-top: 0.1rem;
+  }
+
+  /* ── ACTIVITY CARD ── */
+  .activity {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.6rem;
+    margin-bottom: 1.5rem;
+    border-top: 4px solid var(--blue);
+    transition: box-shadow 0.2s;
+    position: relative;
+  }
+  .activity:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.11); }
+  .activity-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    gap: 1rem;
+  }
+  .activity-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--ink);
+  }
+  .activity-subtitle {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 0.2rem;
+    font-style: italic;
+  }
+  .score-badge {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.25rem 0.7rem;
+    border-radius: 99px;
+    background: var(--grey);
+    color: var(--muted);
+    white-space: nowrap;
+    transition: all 0.3s;
+  }
+  .score-badge.perfect { background: var(--green-light); color: var(--green); }
+  .score-badge.good { background: #FFF3CD; color: #856404; }
+  .score-badge.started { background: var(--blue-light); color: var(--blue); }
+
+  /* ── WORD TABLE (1.1) ── */
+  .vocab-table { width: 100%; border-collapse: collapse; }
+  .vocab-table th {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: white;
+    padding: 0.6rem 0.8rem;
+    text-align: left;
+  }
+  .vocab-table td {
+    padding: 0.45rem 0.8rem;
+    border-bottom: 1px solid #F0F0F0;
+    font-size: 0.9rem;
+    vertical-align: middle;
+  }
+  .vocab-table tr:last-child td { border-bottom: none; }
+  .vocab-table tr:nth-child(even) td { background: #FAFAF8; }
+  .vocab-table .de-word { font-weight: 500; }
+  .vocab-table input[type="text"] {
+    width: 100%;
+    border: none;
+    border-bottom: 2px solid #E5E7EB;
+    background: transparent;
+    font-family: 'Literata', serif;
+    font-size: 0.9rem;
+    padding: 0.2rem 0.3rem;
+    outline: none;
+    color: var(--ink);
+    transition: border-color 0.2s;
+  }
+  .vocab-table input[type="text"]:focus { border-color: var(--blue); }
+  .vocab-table input.correct { border-color: var(--green); color: var(--green); background: #f0fff4; }
+  .vocab-table input.incorrect { border-color: var(--red); color: var(--red); background: #fff5f5; }
+
+  /* ── ANAGRAM ── */
+  .anagram-item {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 0.8rem;
+    flex-wrap: wrap;
+  }
+  .anagram-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: var(--blue);
+    min-width: 1.5rem;
+  }
+  .anagram-scrambled {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--orange);
+    letter-spacing: 0.12em;
+    min-width: 80px;
+  }
+  .arrow { color: var(--muted); font-size: 1rem; }
+  .anagram-item input {
+    border: none;
+    border-bottom: 2px solid #E5E7EB;
+    background: transparent;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 0.2rem 0.4rem;
+    outline: none;
+    width: 160px;
+    transition: border-color 0.2s;
+    color: var(--ink);
+  }
+  .anagram-item input:focus { border-color: var(--blue); }
+  .anagram-item input.correct { border-color: var(--green); color: var(--green); background: #f0fff4; border-radius: 4px; padding: 0.2rem 0.5rem; }
+  .anagram-item input.incorrect { border-color: var(--red); color: var(--red); background: #fff5f5; border-radius: 4px; }
+  .anagram-clue {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-style: italic;
+    flex-basis: 100%;
+    padding-left: 2.3rem;
+    margin-top: -0.4rem;
+  }
+
+  /* ── MATCHING ── */
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .match-col-header {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: white;
+    padding: 0.5rem 0.8rem;
+    border-radius: 6px 6px 0 0;
+    margin-bottom: -0.5rem;
+  }
+  .match-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.8rem;
+    background: var(--grey);
+    border-radius: 6px;
+    font-size: 0.88rem;
+  }
+  .match-item select {
+    border: 1px solid #D1D5DB;
+    border-radius: 4px;
+    padding: 0.2rem 0.4rem;
+    font-family: 'Literata', serif;
+    font-size: 0.85rem;
+    background: white;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .match-item select:focus { border-color: var(--green); }
+  .match-item select.correct { border-color: var(--green); background: #f0fff4; color: var(--green); }
+  .match-item select.incorrect { border-color: var(--red); background: #fff5f5; }
+  .match-answers {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+  .match-answer-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0.8rem;
+    background: var(--grey);
+    border-radius: 6px;
+    font-size: 0.85rem;
+  }
+  .match-answer-letter {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: var(--green);
+    min-width: 1.4rem;
+  }
+
+  /* ── DEFINITION / FILL ── */
+  .fill-item {
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .fill-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    color: var(--green);
+    font-size: 0.85rem;
+    min-width: 1.4rem;
+  }
+  .fill-text { font-size: 0.9rem; }
+  .fill-item input {
+    border: none;
+    border-bottom: 2px solid #E5E7EB;
+    background: transparent;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.1rem 0.4rem;
+    outline: none;
+    min-width: 140px;
+    color: var(--ink);
+    transition: border-color 0.2s;
+  }
+  .fill-item input:focus { border-color: var(--green); }
+  .fill-item input.correct { border-color: var(--green); color: var(--green); background: #f0fff4; border-radius: 4px; }
+  .fill-item input.incorrect { border-color: var(--red); color: var(--red); background: #fff5f5; border-radius: 4px; }
+
+  /* ── ANTONYM TABLE ── */
+  .antonym-table { width: 100%; border-collapse: collapse; }
+  .antonym-table th {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: white;
+    padding: 0.6rem 0.8rem;
+    background: var(--green);
+    text-align: left;
+  }
+  .antonym-table td {
+    padding: 0.45rem 0.8rem;
+    border-bottom: 1px solid #F0F0F0;
+    font-size: 0.9rem;
+  }
+  .antonym-table tr:nth-child(even) td { background: #FAFAF8; }
+  .antonym-table input {
+    width: 100%;
+    border: none;
+    border-bottom: 2px solid #E5E7EB;
+    background: transparent;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.2rem 0.3rem;
+    outline: none;
+    color: var(--ink);
+    transition: border-color 0.2s;
+  }
+  .antonym-table input:focus { border-color: var(--green); }
+  .antonym-table input.correct { border-color: var(--green); color: var(--green); background: #f0fff4; }
+  .antonym-table input.incorrect { border-color: var(--red); }
+
+  /* ── WORD BOX ── */
+  .word-box {
+    background: var(--orange-light);
+    border-left: 4px solid var(--orange);
+    border-radius: 0 8px 8px 0;
+    padding: 0.8rem 1.1rem;
+    margin-bottom: 1.2rem;
+    font-size: 0.85rem;
+    font-style: italic;
+    color: var(--orange);
+    font-weight: 500;
+    line-height: 1.8;
+  }
+
+  /* ── SENTENCE FILL ── */
+  .sentence-item {
+    margin-bottom: 0.7rem;
+    font-size: 0.9rem;
+    line-height: 1.8;
+  }
+  .sentence-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    color: var(--orange);
+    margin-right: 0.3rem;
+  }
+  .sentence-item input {
+    border: none;
+    border-bottom: 2px solid #E5E7EB;
+    background: transparent;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0.1rem 0.3rem;
+    min-width: 130px;
+    outline: none;
+    color: var(--ink);
+    transition: border-color 0.2s;
+  }
+  .sentence-item input:focus { border-color: var(--orange); }
+  .sentence-item input.correct { border-color: var(--green); color: var(--green); background: #f0fff4; border-radius: 4px; }
+  .sentence-item input.incorrect { border-color: var(--red); color: var(--red); }
+
+  /* ── TEXTAREA ── */
+  .open-area {
+    width: 100%;
+    min-height: 120px;
+    border: 2px solid #E5E7EB;
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    font-family: 'Literata', serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    outline: none;
+    resize: vertical;
+    transition: border-color 0.2s;
+    background: #FAFAF8;
+    line-height: 1.7;
+  }
+  .open-area:focus { border-color: var(--blue); background: white; }
+  .char-count {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-align: right;
+    margin-top: 0.3rem;
+  }
+  .char-count.over { color: var(--red); }
+
+  /* ── ODD ONE OUT ── */
+  .odd-item {
+    margin-bottom: 1rem;
+    padding: 0.8rem 1rem;
+    background: var(--grey);
+    border-radius: 8px;
+  }
+  .odd-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    color: var(--purple);
+    font-size: 0.82rem;
+    margin-bottom: 0.4rem;
+  }
+  .odd-words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.6rem;
+  }
+  .odd-word {
+    padding: 0.3rem 0.7rem;
+    border-radius: 99px;
+    border: 2px solid transparent;
+    background: white;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--ink);
+  }
+  .odd-word:hover { border-color: var(--purple); }
+  .odd-word.selected-odd { background: var(--red); color: white; border-color: var(--red); text-decoration: line-through; }
+  .odd-word.correct-odd { background: var(--red-light); color: var(--red); border-color: var(--red); }
+  .odd-word.wrong-odd { background: var(--orange-light); border-color: var(--orange); }
+  .odd-explain {
+    margin-top: 0.3rem;
+    width: 100%;
+    border: none;
+    border-bottom: 2px solid #D1D5DB;
+    background: transparent;
+    font-family: 'Literata', serif;
+    font-style: italic;
+    font-size: 0.85rem;
+    padding: 0.2rem 0.3rem;
+    outline: none;
+    color: var(--ink);
+    transition: border-color 0.2s;
+  }
+  .odd-explain:focus { border-color: var(--purple); }
+  .odd-explain-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 0.5rem;
+    margin-bottom: 0.2rem;
+  }
+
+  /* ── TRUE/FALSE/POSSIBLE ── */
+  .tfp-item {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid #F0F0F0;
+    flex-wrap: wrap;
+  }
+  .tfp-item:last-child { border-bottom: none; }
+  .tfp-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    color: var(--red);
+    min-width: 1.4rem;
+    font-size: 0.82rem;
+  }
+  .tfp-text { font-size: 0.88rem; flex: 1; min-width: 200px; }
+  .tfp-buttons { display: flex; gap: 0.3rem; }
+  .tfp-btn {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.72rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--grey);
+    color: var(--muted);
+  }
+  .tfp-btn:hover { transform: scale(1.05); }
+  .tfp-btn.sel-R { background: var(--green-light); color: var(--green); border-color: var(--green); }
+  .tfp-btn.sel-F { background: var(--red-light); color: var(--red); border-color: var(--red); }
+  .tfp-btn.sel-M { background: #FFF3CD; color: #856404; border-color: #856404; }
+  .tfp-btn.correct-btn { background: var(--green); color: white; border-color: var(--green); }
+  .tfp-btn.wrong-btn { background: var(--red); color: white; border-color: var(--red); }
+  .tfp-justify {
+    flex-basis: 100%;
+    padding-left: 2rem;
+  }
+  .tfp-justify input {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid #E5E7EB;
+    background: transparent;
+    font-family: 'Literata', serif;
+    font-style: italic;
+    font-size: 0.82rem;
+    padding: 0.1rem 0.3rem;
+    outline: none;
+    color: var(--ink);
+    transition: border-color 0.2s;
+  }
+  .tfp-justify input:focus { border-color: var(--red); }
+
+  /* ── BUTTONS ── */
+  .btn-row {
+    display: flex;
+    gap: 0.7rem;
+    margin-top: 1.2rem;
+    flex-wrap: wrap;
+  }
+  .btn {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+    padding: 0.55rem 1.2rem;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-check {
+    background: var(--blue);
+    color: white;
+  }
+  .btn-check:hover { background: #174b82; transform: translateY(-1px); }
+  .btn-reveal {
+    background: var(--gold-light);
+    color: var(--gold);
+    border: 2px solid var(--gold);
+  }
+  .btn-reveal:hover { background: var(--gold); color: white; }
+  .btn-reset {
+    background: var(--grey);
+    color: var(--muted);
+  }
+  .btn-reset:hover { background: #E5E7EB; color: var(--ink); }
+
+  /* ── ANSWER REVEAL ── */
+  .answer-reveal {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: var(--gold-light);
+    border: 1px solid #D4AF37;
+    border-radius: 8px;
+    display: none;
+  }
+  .answer-reveal.visible { display: block; }
+  .answer-reveal h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    margin-bottom: 0.6rem;
+  }
+  .answer-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    margin-bottom: 0.3rem;
+    font-size: 0.85rem;
+  }
+  .answer-num { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--gold); min-width: 1.5rem; }
+  .answer-val { font-weight: 600; color: var(--green); }
+  .answer-note { font-size: 0.78rem; color: var(--muted); font-style: italic; margin-left: 0.5rem; }
+
+  /* ── DIALOGUE ── */
+  .dialogue-item {
+    display: flex;
+    gap: 0.7rem;
+    margin-bottom: 0.6rem;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+  .dialogue-speaker {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 0.78rem;
+    color: var(--orange);
+    min-width: 2rem;
+  }
+  .dialogue-text { font-size: 0.9rem; flex: 1; }
+  .dialogue-item input {
+    border: none;
+    border-bottom: 2px solid #E5E7EB;
+    background: transparent;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0.1rem 0.3rem;
+    outline: none;
+    min-width: 120px;
+    color: var(--ink);
+    transition: border-color 0.2s;
+  }
+  .dialogue-item input:focus { border-color: var(--orange); }
+  .dialogue-item input.correct { border-color: var(--green); color: var(--green); background: #f0fff4; border-radius: 4px; }
+  .dialogue-item input.incorrect { border-color: var(--red); color: var(--red); }
+
+  /* ── CHECKLIST ── */
+  .checklist { list-style: none; }
+  .checklist li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.35rem 0;
+    font-size: 0.88rem;
+    border-bottom: 1px solid #F0F0F0;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist input[type="checkbox"] {
+    width: 16px; height: 16px;
+    accent-color: var(--teal);
+    cursor: pointer;
+  }
+
+  /* ── KEYWORD PILLS ── */
+  .keyword-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+  .keyword-pill {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    padding: 0.4rem 1rem;
+    border-radius: 8px;
+    border: 2px solid;
+  }
+
+  /* ── FEEDBACK ── */
+  .feedback-inline {
+    display: inline-block;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    margin-left: 0.4rem;
+    vertical-align: middle;
+  }
+  .fb-ok { background: var(--green-light); color: var(--green); }
+  .fb-no { background: var(--red-light); color: var(--red); }
+
+  /* ── STICKY SCORE ── */
+  #sticky-score {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    background: var(--dark);
+    color: white;
+    border-radius: 12px;
+    padding: 0.8rem 1.2rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    z-index: 999;
+    min-width: 140px;
+    text-align: center;
+    transition: all 0.3s;
+  }
+  #sticky-score .score-big {
+    font-size: 1.8rem;
+    font-weight: 800;
+    display: block;
+    line-height: 1;
+    color: #64B5F6;
+  }
+  #sticky-score .score-label { opacity: 0.5; font-size: 0.68rem; }
+
+  /* ── MISC ── */
+  .note-box {
+    background: var(--blue-light);
+    border-left: 3px solid var(--blue);
+    border-radius: 0 6px 6px 0;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.82rem;
+    color: var(--blue);
+    font-style: italic;
+    margin-top: 0.8rem;
+  }
+  .connectors-box {
+    background: var(--red-light);
+    border-left: 4px solid var(--red);
+    border-radius: 0 8px 8px 0;
+    padding: 0.7rem 1rem;
+    margin-bottom: 1rem;
+    font-size: 0.82rem;
+    font-style: italic;
+    color: var(--red);
+  }
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-style: italic;
+    border-top: 1px solid #E5E7EB;
+    margin-top: 2rem;
+  }
+  @media (max-width: 600px) {
+    main { padding: 1rem; }
+    .match-grid { grid-template-columns: 1fr; }
+    #sticky-score { bottom: 0.5rem; right: 0.5rem; padding: 0.6rem 0.9rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-tag">geni@l klick — Deutsch für die Romandie · Band 1</div>
+    <h1>Révision du <span>Wort-Schatz</span></h1>
+    <div class="header-sub">Chapitres 1 à 8 · Activités interactives selon la taxonomie de Bloom</div>
+    <div class="meta-row">
+      <div class="meta-field"><label>Nom</label><input type="text" id="nom" placeholder="Ton prénom…"></div>
+      <div class="meta-field"><label>Classe</label><input type="text" id="classe" placeholder="ex. 10A" style="width:90px"></div>
+    </div>
+  </div>
+</header>
+
+<div class="bloom-legend">
+  <div class="bloom-pill active" style="background:var(--blue-light);color:var(--blue)">📌 N1 Mémoriser</div>
+  <div class="bloom-pill active" style="background:var(--green-light);color:var(--green)">🔍 N2 Comprendre</div>
+  <div class="bloom-pill active" style="background:var(--orange-light);color:var(--orange)">✏️ N3 Appliquer</div>
+  <div class="bloom-pill active" style="background:var(--purple-light);color:var(--purple)">🔎 N4 Analyser</div>
+  <div class="bloom-pill active" style="background:var(--red-light);color:var(--red)">⚖️ N5 Évaluer</div>
+  <div class="bloom-pill active" style="background:var(--teal-light);color:var(--teal)">🌟 N6 Créer</div>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-labels">
+    <span>Progression</span>
+    <span id="progress-text">0 / 0 réponses</span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+</div>
+
+<main>
+
+<!-- ══════════════════════════════════════
+  NIVEAU 1
+══════════════════════════════════════ -->
+<div class="section-header" style="background:var(--blue-light);color:var(--blue)">
+  <span class="section-emoji">📌</span>
+  <div>
+    <div class="section-title">Niveau 1 — Mémoriser</div>
+    <div class="section-desc">Retrouver et reconnaître le vocabulaire appris</div>
+  </div>
+</div>
+
+<!-- 1.1 -->
+<div class="activity" style="border-top-color:var(--blue)">
+  <div class="activity-header">
+    <div>
+      <div class="activity-title">Activité 1.1 — Flash-cards mentales</div>
+      <div class="activity-subtitle">Écris l'équivalent français des mots allemands. Travaille sans aide puis vérifie.</div>
+    </div>
+    <div class="score-badge" id="score-11">0 / 20</div>
+  </div>
+  <table class="vocab-table">
+    <thead style="background:var(--blue)">
+      <tr><th>Mot allemand</th><th>Traduction française</th></tr>
+    </thead>
+    <tbody id="vocab-body"></tbody>
+  </table>
+  <div class="btn-row">
+    <button class="btn btn-check" onclick="checkVocab()">Vérifier mes réponses</button>
+    <button class="btn btn-reveal" onclick="revealVocab()">Voir le corrigé</button>
+    <button class="btn btn-reset" onclick="resetActivity('vocab')">Réinitialiser</button>
+  </div>
+</div>
+
+<!-- 1.2 -->
+<div class="activity" style="border-top-color:var(--blue)">
+  <div class="activity-header">
+    <div>
+      <div class="activity-title">Activité 1.2 — Retrouve le mot !</div>
+      <div class="activity-subtitle">Les lettres sont mélangées. Remets-les dans l'ordre.</div>
+    </div>
+    <div class="score-badge" id="score-12">0 / 5</div>
+  </div>
+  <div id="anagram-container"></div>
+  <div class="btn-row">
+    <button class="btn btn-check" onclick="checkAnagrams()">Vérifier</button>
+    <button class="btn btn-reveal" onclick="revealAnagrams()">Voir le corrigé</button>
+    <button class="btn btn-reset" onclick="resetActivity('anagram')">Réinitialiser</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+  NIVEAU 2
+══════════════════════════════════════ -->
+<div class="section-header" style="background:var(--green-light);color:var(--green)">
+  <span class="section-emoji">🔍</span>
+  <div>
+    <div class="section-title">Niveau 2 — Comprendre</div>
+    <div class="section-desc">Expliquer, associer, reformuler</div>
+  </div>
+</div>
+
+<!-- 2.1 -->
+<div class="activity" style="border-top-color:var(--green)">
+  <div class="activity-header">
+    <div>
+      <div class="activity-title">Activité 2.1 — Association thématique</div>
+      <div class="activity-subtitle">Associe chaque mot à son champ thématique.</div>
+    </div>
+    <div class="score-badge" id="score-21">0 / 8</div>
+  </div>
+  <div id="match-container"></div>
+  <div class="btn-row">
+    <button class="btn btn-check" onclick="checkMatch()">Vérifier</button>
+    <button class="btn btn-reveal" onclick="revealMatch()">Voir le corrigé</button>
+    <button class="btn btn-reset" onclick="resetActivity('match')">Réinitialiser</button>
+  </div>
+</div>
+
+<!-- 2.2 -->
+<div class="activity" style="border-top-color:var(--green)">
+  <div class="activity-header">
+    <div>
+      <div class="activity-title">Activité 2.2 — Définitions en allemand</div>
+      <div class="activity-subtitle">Lis la définition et écris le mot allemand qui correspond.</div>
+    </div>
+    <div class="score-badge" id="score-22">0 / 6</div>
+  </div>
+  <div id="def-container"></div>
+  <div class="btn-row">
+    <button class="btn btn-check" onclick="checkDefs()">Vérifier</button>
+    <button class="btn btn-reveal" onclick="revealDefs()">Voir le corrigé</button>
+    <button class="btn btn-reset" onclick="resetActivity('def')">Réinitialiser</button>
+  </div>
+</div>
+
+<!-- 2.3 -->
+<div class="activity" style="border-top-color:var(--green)">
+  <div class="activity-header">
+    <div>
+      <div class="activity-title">Activité 2.3 — Antonymes</div>
+      <div class="activity-subtitle">Écris le contraire du mot proposé.</div>
+    </div>
+    <div class="score-badge" id="score-23">0 / 8</div>
+  </div>
+  <table class="antonym-table">
+    <thead><tr><th>Mot</th><th>Contraire (Gegenteil)</th></tr></thead>
+    <tbody id="antonym-body"></tbody>
+  </table>
+  <div class="btn-row">
+    <button class="btn btn-check" onclick="checkAntonyms()">Vérifier</button>
+    <button class="btn btn-reveal" onclick="revealAntonyms()">Voir le corrigé</button>
+    <button class="btn btn-reset" onclick="resetActivity('antonym')">Réinitialiser</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+  NIVEAU 3
+══════════════════════════════════════ -->
+<div class="section-header" style="background:var(--orange-light);color:var(--orange)">
+  <span class="section-emoji">✏️</span>
+  <div>
+    <div class="section-title">Niveau 3 — Appliquer</div>
+    <div class="section-desc">Utiliser le vocabulaire dans des contextes nouveaux</div>
+  </div>
+</div>
+
+<!-- 3.1 -->
+<div class="activity" style="border-top-color:var(--orange)">
+  <div class="activity-header">
+    <div>
+      <div class="activity-title">Activité 3.1 — Complète les phrases</div>
+      <div class="activity-subtitle">Choisis le mot correct dans la liste. Attention aux formes grammaticales !</div>
+    </div>
+    <div class="score-badge" id="score-31">0 / 10</div>
+  </div>
+  <div class="word-box">verbessern &nbsp;•&nbsp; ausgeschieden &nbsp;•&nbsp; Stimmung &nbsp;•&nbsp; trainiert &nbsp;•&nbsp; teilen &nbsp;•&nbsp; verbracht &nbsp;•&nbsp; Grösse &nbsp;•&nbsp; spannend &nbsp;•&nbsp; verdient &nbsp;•&nbsp; Erfahrung</div>
+  <div id="sentence-container"></div>
+  <div class="btn-row">
+    <button class="btn btn-check" onclick="checkSentences()">Vérifier</button>
+    <button class="btn btn-reveal" onclick="revealSentences()">Voir le corrigé</button>
+    <button class="btn btn-reset" onclick="resetActivity('sentence')">Réinitialiser</button>
+  </div>
+</div>
+
+<!-- 3.2 -->
+<div class="activity" style="border-top-color:var(--orange)">
+  <div class="activity-header">
+    <div>
+      <div class="activity-title">Activité 3.2 — Construis des phrases</div>
+      <div class="activity-subtitle">Écris une phrase complète en allemand montrant que tu as compris le mot.</div>
+    </div>
+  </div>
+  <div id="freewrite-container"></div>
+</div>
+
+<!-- 3.3 -->
+<div class="activity" style="border-top-color:var(--orange)">
+  <div class="activity-header">
+    <div>
+      <div class="activity-title">Activité 3.3 — Dialogue guidé</div>
+      <div class="activity-subtitle">Complète le dialogue dans un magasin de vêtements (chapitre 4).</div>
+    </div>
+    <div class="score-badge" id="score-33">0 / 8</div>
+  </div>
+  <div id="dialogue-container"></div>
+  <div class="btn-row">
+    <button class="btn btn-check" onclick="checkDialogue()">Vérifier</button>
+    <button class="btn btn-reveal" onclick="revealDialogue()">Voir le corrigé</button>
+    <button class="btn btn-reset" onclick="resetActivity('dialogue')">Réinitialiser</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+  NIVEAU 4
+══════════════════════════════════════ -->
+<div class="section-header" style="background:var(--purple-light);color:var(--purple)">
+  <span class="section-emoji">🔎</span>
+  <div>
+    <div class="section-title">Niveau 4 — Analyser</div>
+    <div class="section-desc">Distinguer, classer, expliquer les relations entre les mots</div>
+  </div>
+</div>
+
+<!-- 4.1 -->
+<div class="activity" style="border-top-color:var(--purple)">
+  <div class="activity-header">
+    <div>
+      <div class="activity-title">Activité 4.1 — L'intrus (Odd-one-out)</div>
+      <div class="activity-subtitle">Clique sur le mot qui n'appartient pas au champ thématique. Explique ensuite ton choix.</div>
+    </div>
+    <div class="score-badge" id="score-41">0 / 5</div>
+  </div>
+  <div id="odd-container"></div>
+  <div class="btn-row">
+    <button class="btn btn-check" onclick="checkOdd()">Vérifier mes choix</button>
+    <button class="btn btn-reveal" onclick="revealOdd()">Voir le corrigé</button>
+    <button class="btn btn-reset" onclick="resetActivity('odd')">Réinitialiser</button>
+  </div>
+</div>
+
+<!-- 4.3 Analyse de contexte -->
+<div class="activity" style="border-top-color:var(--purple)">
+  <div class="activity-header">
+    <div>
+      <div class="activity-title">Activité 4.2 — Analyse de contexte</div>
+      <div class="activity-subtitle">Lis chaque extrait et réponds aux questions.</div>
+    </div>
+  </div>
+  <div style="background:var(--purple-light);border-left:4px solid var(--purple);border-radius:0 8px 8px 0;padding:0.8rem 1.1rem;margin-bottom:1rem;font-style:italic;font-size:0.9rem;color:var(--purple)">
+    Am Anfang hatte ich Angst, weil ich niemanden kannte. Aber die Gastfamilie war sehr nett und ich habe viele neue Erfahrungen gemacht.
+  </div>
+  <div class="fill-item"><span class="fill-num" style="color:var(--purple)">Q1.</span><span class="fill-text">Quel sentiment est exprimé au début ? Quel mot allemand le montre ?</span></div>
+  <textarea class="open-area" id="ctx1q1" placeholder="Réponse…" rows="2"></textarea>
+  <div class="fill-item" style="margin-top:0.8rem"><span class="fill-num" style="color:var(--purple)">Q2.</span><span class="fill-text">Comment la situation évolue-t-elle ? Cite deux indices lexicaux.</span></div>
+  <textarea class="open-area" id="ctx1q2" placeholder="Réponse…" rows="2"></textarea>
+  <div class="note-box" id="ctx1-reveal" style="display:none">
+    <strong>Corrigé :</strong><br>
+    Q1 : Angst (peur) — parce qu'il/elle ne connaissait personne (niemanden kannte).<br>
+    Q2 : sehr nett (très gentille) + neue Erfahrungen gemacht (a fait de nouvelles expériences).
+  </div>
+  <div style="background:var(--purple-light);border-left:4px solid var(--purple);border-radius:0 8px 8px 0;padding:0.8rem 1.1rem;margin:1.2rem 0 1rem;font-style:italic;font-size:0.9rem;color:var(--purple)">
+    Sie bewirbt sich bei einer Castingshow und möchte berühmt werden. Aber das Talent allein reicht nicht: man braucht auch Mut und Disziplin.
+  </div>
+  <div class="fill-item"><span class="fill-num" style="color:var(--purple)">Q3.</span><span class="fill-text">Quelles qualités sont nécessaires selon la phrase ? Nomme-les en allemand.</span></div>
+  <textarea class="open-area" id="ctx2q1" placeholder="Réponse…" rows="2"></textarea>
+  <div class="fill-item" style="margin-top:0.8rem"><span class="fill-num" style="color:var(--purple)">Q4.</span><span class="fill-text">Quel est l'objectif de la personne ? Donne le mot exact.</span></div>
+  <textarea class="open-area" id="ctx2q2" placeholder="Réponse…" rows="2"></textarea>
+  <div class="note-box" id="ctx2-reveal" style="display:none">
+    <strong>Corrigé :</strong><br>
+    Q3 : das Talent, der Mut, die Disziplin.<br>
+    Q4 : berühmt werden (devenir célèbre).
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-reveal" onclick="document.getElementById('ctx1-reveal').style.display='block';document.getElementById('ctx2-reveal').style.display='block'">Voir le corrigé</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+  NIVEAU 5
+══════════════════════════════════════ -->
+<div class="section-header" style="background:var(--red-light);color:var(--red)">
+  <span class="section-emoji">⚖️</span>
+  <div>
+    <div class="section-title">Niveau 5 — Évaluer</div>
+    <div class="section-desc">Justifier, critiquer, argumenter avec le vocabulaire</div>
+  </div>
+</div>
+
+<!-- 5.1 -->
+<div class="activity" style="border-top-color:var(--red)">
+  <div class="activity-header">
+    <div>
+      <div class="activity-title">Activité 5.1 — Vrai, faux ou possible ?</div>
+      <div class="activity-subtitle">Clique sur R, F ou M. Justifie ensuite ta réponse.</div>
+    </div>
+    <div class="score-badge" id="score-51">0 / 6</div>
+  </div>
+  <div id="tfp-container"></div>
+  <div class="btn-row">
+    <button class="btn btn-check" onclick="checkTFP()">Vérifier</button>
+    <button class="btn btn-reveal" onclick="revealTFP()">Voir le corrigé</button>
+    <button class="btn btn-reset" onclick="resetActivity('tfp')">Réinitialiser</button>
+  </div>
+</div>
+
+<!-- 5.2 -->
+<div class="activity" style="border-top-color:var(--red)">
+  <div class="activity-header">
+    <div>
+      <div class="activity-title">Activité 5.2 — Comparaison et avis argumenté</div>
+      <div class="activity-subtitle">Compare les deux situations. Écris 5 à 8 phrases en allemand avec des connecteurs.</div>
+    </div>
+  </div>
+  <div class="connectors-box">
+    einerseits … andererseits &nbsp;•&nbsp; trotzdem &nbsp;•&nbsp; weil &nbsp;•&nbsp; deshalb &nbsp;•&nbsp; im Gegensatz dazu &nbsp;•&nbsp; meiner Meinung nach &nbsp;•&nbsp; außerdem &nbsp;•&nbsp; jedoch
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-bottom:1rem">
+    <div style="background:var(--red-light);border:1px solid #E9AFAF;border-radius:8px;padding:0.8rem">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.85rem;color:var(--red);margin-bottom:0.3rem">Situation A</div>
+      <div style="font-size:0.82rem">Einen Schülerjob haben + viel Geld verdienen, aber wenig Zeit für Hobbys</div>
+    </div>
+    <div style="background:var(--blue-light);border:1px solid #9ABFE0;border-radius:8px;padding:0.8rem">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.85rem;color:var(--blue);margin-bottom:0.3rem">Situation B</div>
+      <div style="font-size:0.82rem">Kein Job, aber Taschengeld + viel Zeit für Sport und Freunde</div>
+    </div>
+  </div>
+  <textarea class="open-area" id="compare-text" placeholder="Schreib hier deine Antwort auf Deutsch…" rows="7" oninput="countChars(this,'compare-count',300,500)"></textarea>
+  <div class="char-count" id="compare-count">0 / 300–500 caractères recommandés</div>
+  <div class="answer-reveal" id="compare-reveal">
+    <h4>✦ Exemple de réponse</h4>
+    <p style="font-size:0.85rem;font-style:italic;color:var(--ink)">Einerseits ist ein Schülerjob gut, weil man Geld verdienen kann und nicht pleite ist. Man lernt auch, wie man Geld ausgibt und spart. Andererseits hat man wenig Zeit für Freunde, Hobbys und Sport. Meiner Meinung nach ist Situation B besser für Schüler: Man kann regelmäßig trainieren, Freunde kennenlernen und lesen. Trotzdem finde ich es wichtig, Erfahrungen mit der Arbeit zu sammeln. Deshalb würde ich einen kleinen Schülerjob bevorzugen.</p>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-reveal" onclick="document.getElementById('compare-reveal').classList.add('visible')">Voir un exemple</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+  NIVEAU 6
+══════════════════════════════════════ -->
+<div class="section-header" style="background:var(--teal-light);color:var(--teal)">
+  <span class="section-emoji">🌟</span>
+  <div>
+    <div class="section-title">Niveau 6 — Créer</div>
+    <div class="section-desc">Produire un texte original, mobiliser l'ensemble du vocabulaire</div>
+  </div>
+</div>
+
+<!-- 6.1 -->
+<div class="activity" style="border-top-color:var(--teal)">
+  <div class="activity-header">
+    <div>
+      <div class="activity-title">Activité 6.1 — Stell dich vor !</div>
+      <div class="activity-subtitle">Présente un·e camarade imaginaire (80–100 mots). Utilise au moins un mot de chaque chapitre. Coche les cases.</div>
+    </div>
+  </div>
+  <ul class="checklist" style="margin-bottom:1rem;background:var(--teal-light);padding:0.8rem 1.2rem;border-radius:8px">
+    <li><input type="checkbox"> Kap. 1 : Austausch / Ferien</li>
+    <li><input type="checkbox"> Kap. 2 : Sport / Aktivität</li>
+    <li><input type="checkbox"> Kap. 3 : Gefühl / Charakter</li>
+    <li><input type="checkbox"> Kap. 4 : Kleidung / Mode</li>
+    <li><input type="checkbox"> Kap. 5 : Essen / Ernährung</li>
+    <li><input type="checkbox"> Kap. 6 : Lektüre / Buch-Typ</li>
+    <li><input type="checkbox"> Kap. 7 : Geld / Job</li>
+    <li><input type="checkbox"> Kap. 8 : Talent / Eigenschaft</li>
+  </ul>
+  <textarea class="open-area" id="pres-text" placeholder="Schreib hier deinen Text…" rows="7" oninput="countWords(this,'pres-count',80,100)"></textarea>
+  <div class="char-count" id="pres-count">0 mot(s) / 80–100 recommandés</div>
+  <div class="answer-reveal" id="pres-reveal">
+    <h4>✦ Exemple</h4>
+    <p style="font-size:0.85rem;font-style:italic">Das ist mein imaginärer Freund Leon. Er kommt aus Genf und hat letztes Jahr einen Schüleraustausch in Bern gemacht. Er trainiert dreimal pro Woche Volleyball. Er ist meistens gutgelaunt, aber manchmal nervös vor Spielen. Er trägt am liebsten sportliche Klamotten und Turnschuhe. Er isst gern Nudeln und mag keine scharfen Gerichte. Er liest Krimis und Abenteuerromane. Er hat einen kleinen Schülerjob und spart sein Geld für Konzerte. Sein größtes Talent ist Musik: Er spielt Gitarre und ist sehr musikalisch.</p>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-reveal" onclick="document.getElementById('pres-reveal').classList.add('visible')">Voir un exemple</button>
+  </div>
+</div>
+
+<!-- 6.2 -->
+<div class="activity" style="border-top-color:var(--teal)">
+  <div class="activity-header">
+    <div>
+      <div class="activity-title">Activité 6.2 — Invente une histoire</div>
+      <div class="activity-subtitle">Utilise les 6 mots-clés dans une histoire cohérente (120–150 mots). Souligne chaque mot-clé dans ton texte.</div>
+    </div>
+  </div>
+  <div class="keyword-pills">
+    <div class="keyword-pill" style="background:var(--blue-light);border-color:var(--blue);color:var(--blue)">der Austausch</div>
+    <div class="keyword-pill" style="background:var(--orange-light);border-color:var(--orange);color:var(--orange)">das Talent</div>
+    <div class="keyword-pill" style="background:var(--green-light);border-color:var(--green);color:var(--green)">verdienen</div>
+    <div class="keyword-pill" style="background:var(--purple-light);border-color:var(--purple);color:var(--purple)">spannend</div>
+    <div class="keyword-pill" style="background:var(--red-light);border-color:var(--red);color:var(--red)">die Gastfamilie</div>
+    <div class="keyword-pill" style="background:var(--teal-light);border-color:var(--teal);color:var(--teal)">das Turnier</div>
+  </div>
+  <textarea class="open-area" id="story-text" placeholder="Meine Geschichte…" rows="9" oninput="countWords(this,'story-count',120,150)"></textarea>
+  <div class="char-count" id="story-count">0 mot(s) / 120–150 recommandés</div>
+  <div class="answer-reveal" id="story-reveal">
+    <h4>✦ Exemple</h4>
+    <p style="font-size:0.85rem;font-style:italic">Letzten Sommer hat Mia einen Austausch nach Hamburg gemacht. Ihre Gastfamilie war sehr nett und sie hat viele interessante Erfahrungen gemacht. Mia hat ein großes Talent: Sie kann super singen. Während des Austauschs hat sie bei einem Musikturnier mitgemacht. Die Geschichte war wirklich spannend: Im Finale war sie sehr nervös, aber sie hat es geschafft! Sie hat sogar ein bisschen Geld verdient, weil die Jury ihr einen Preis gegeben hat. Jetzt möchte Mia Sängerin werden und berühmt sein.</p>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-reveal" onclick="document.getElementById('story-reveal').classList.add('visible')">Voir un exemple</button>
+  </div>
+</div>
+
+</main>
+
+<footer>geni@l klick — Deutsch für die Romandie · Ernst Klett Sprachen · Révision interactive chapitres 1–8</footer>
+
+<div id="sticky-score">
+  <span class="score-big" id="sticky-num">0</span>
+  <span>points vérifiés</span>
+  <span class="score-label">sur les activités fermées</span>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+
+const vocabData = [
+  { de: "der Ausflug, -e", fr: ["l'excursion", "la sortie", "excursion", "sortie"] },
+  { de: "die Gastfamilie, -n", fr: ["la famille d'accueil", "famille d'accueil"] },
+  { de: "die Fremdsprache, -n", fr: ["la langue étrangère", "langue étrangère"] },
+  { de: "die Begrüssung, -en", fr: ["les salutations", "salutations"] },
+  { de: "kennenlernen", fr: ["faire connaissance", "faire (la) connaissance"] },
+  { de: "trainieren", fr: ["s'entraîner", "s'entrainer", "entraîner"] },
+  { de: "die Mannschaft, -en", fr: ["l'équipe", "équipe"] },
+  { de: "das Kaufhaus, -er", fr: ["le grand magasin", "grand magasin"] },
+  { de: "die Grösse, -n", fr: ["la taille", "taille"] },
+  { de: "bezahlen", fr: ["payer"] },
+  { de: "schmecken", fr: ["avoir bon goût", "avoir bon gout", "goûter", "gouter"] },
+  { de: "das Gemüse (Sg.)", fr: ["les légumes", "légumes"] },
+  { de: "das Taschengeld (Sg.)", fr: ["l'argent de poche", "argent de poche"] },
+  { de: "sparen", fr: ["épargner", "epargner", "économiser", "economiser"] },
+  { de: "verlieren", fr: ["perdre"] },
+  { de: "die Hauptfigur, -en", fr: ["le personnage principal", "personnage principal"] },
+  { de: "das Talent, -e", fr: ["le talent", "talent"] },
+  { de: "berühmt", fr: ["célèbre", "celebre"] },
+  { de: "scharf", fr: ["piquant", "piquant-e", "fort"] },
+  { de: "sich entschuldigen", fr: ["s'excuser", "excuser"] },
+];
+
+const anagramData = [
+  { scrambled: "MESGÜE", answer: "gemüse", display: "Gemüse", clue: "Das isst man zum Mittagessen. (légumes)" },
+  { scrambled: "GALDTENSCHE", answer: "taschengeld", display: "Taschengeld", clue: "Das Geld, das man als Jugendliche/r bekommt." },
+  { scrambled: "GHNUWON", answer: "wohnung", display: "Wohnung", clue: "Dort wohnt eine Familie: die ___" },
+  { scrambled: "SÜNÜSIKGEISET", answer: "süssigkeiten", display: "Süssigkeiten", clue: "Kinder mögen das sehr. (sucreries)" },
+  { scrambled: "IUTGM", answer: "mutig", display: "mutig", clue: "Ein Mädchen, das viel Mut hat. (courageuse)" },
+];
+
+const matchData = [
+  { word: "der Schläger", correct: "c", label: "c) Sport" },
+  { word: "die Gastfamilie", correct: "e", label: "e) Échange scolaire" },
+  { word: "salzig", correct: "a", label: "a) Nourriture" },
+  { word: "verdienen", correct: "b", label: "b) Argent et travail" },
+  { word: "der Krimi", correct: "d", label: "d) Lecture et culture" },
+  { word: "das Trikot", correct: "g", label: "g) Sport (bis)" },
+  { word: "die Sonnenbrille", correct: "f", label: "f) Mode et shopping" },
+  { word: "die Biografie", correct: "h", label: "h) Littérature" },
+];
+const matchOptions = [
+  { val: "a", label: "a) Nourriture" },
+  { val: "b", label: "b) Argent et travail" },
+  { val: "c", label: "c) Sport" },
+  { val: "d", label: "d) Lecture et culture" },
+  { val: "e", label: "e) Échange scolaire" },
+  { val: "f", label: "f) Mode et shopping" },
+  { val: "g", label: "g) Sport (bis)" },
+  { val: "h", label: "h) Littérature" },
+];
+
+const defData = [
+  { prompt: "Das ist das Geld, das Eltern ihren Kindern geben.", answers: ["taschengeld", "das taschengeld"], display: "das Taschengeld" },
+  { prompt: "Man spielt das in der Halle, mit einem Ball und einem Netz.", answers: ["volleyball", "tischtennis", "unihockey"], display: "Volleyball / Tischtennis / Unihockey" },
+  { prompt: "Eine Person, die keine Fleischprodukte isst.", answers: ["vegetarier", "vegetarierin", "vegetarier/in"], display: "ein/e Vegetarier/in" },
+  { prompt: "Man trägt das im Winter um den Hals.", answers: ["schal", "der schal"], display: "der Schal" },
+  { prompt: "Man wohnt bei dieser Familie im Ausland.", answers: ["gastfamilie", "die gastfamilie"], display: "die Gastfamilie" },
+  { prompt: "Diese Person spielt die Hauptrolle in einem Roman.", answers: ["hauptfigur", "die hauptfigur"], display: "die Hauptfigur" },
+];
+
+const antonymData = [
+  { word: "gesund", answers: ["ungesund"], display: "ungesund" },
+  { word: "langweilig", answers: ["interessant"], display: "interessant" },
+  { word: "billig", answers: ["teuer"], display: "teuer" },
+  { word: "ordentlich", answers: ["unordentlich"], display: "unordentlich" },
+  { word: "weit (distance)", answers: ["nah", "nahe"], display: "nah" },
+  { word: "stark", answers: ["schwach"], display: "schwach" },
+  { word: "bequem", answers: ["unbequem"], display: "unbequem" },
+  { word: "arm", answers: ["reich"], display: "reich" },
+];
+
+const sentenceData = [
+  { before: "Lena hat ihre Ferien zu Hause ", after: ". Es hat ihr gut gefallen.", answers: ["verbracht"], display: "verbracht" },
+  { before: "Tim ", after: " jeden Tag zwei Stunden Fußball.", answers: ["trainiert", "hat trainiert"], display: "trainiert / hat trainiert" },
+  { before: "Hast du die Jeans in ", after: " 38?", answers: ["grösse", "größe"], display: "Grösse" },
+  { before: "Der Film war so ", after: "! Ich wusste nicht, wer der Täter war.", answers: ["spannend"], display: "spannend" },
+  { before: "Er möchte sein Deutsch ", after: ".", answers: ["verbessern"], display: "verbessern" },
+  { before: "Die zwei Mädchen ", after: " ein Zimmer in der Gastfamilie.", answers: ["teilen", "haben geteilt"], display: "teilen" },
+  { before: "Leider ist unser Team schon nach der zweiten Runde ", after: ".", answers: ["ausgeschieden"], display: "ausgeschieden" },
+  { before: "Die ", after: " bei der Party war super – alle haben getanzt!", answers: ["stimmung"], display: "Stimmung" },
+  { before: "Sie hat viel Geld bei ihrem Job ", after: ".", answers: ["verdient"], display: "verdient" },
+  { before: "Ein Austausch ist eine gute ", after: " für das Leben.", answers: ["erfahrung"], display: "Erfahrung" },
+];
+
+const freewriteData = [
+  { word: "sparen", hint: "épargner" },
+  { word: "anprobieren", hint: "essayer (vêtement)" },
+  { word: "berühmt", hint: "célèbre" },
+  { word: "kennenlernen", hint: "faire connaissance" },
+  { word: "das Talent", hint: "le talent" },
+];
+
+const dialogueData = [
+  { speaker: "V :", fixed: "Guten Tag! Kann ich Ihnen helfen?", input: false },
+  { speaker: "K :", before: "Ja, ich suche eine ", after: " für den Winter.", answers: ["jacke", "winterjacke", "hose", "bluse", "mütze", "kette"], display: "Jacke / Winterjacke…" },
+  { speaker: "V :", before: "Welche ", after: " haben Sie? S, M oder L?", answers: ["grösse", "größe"], display: "Grösse" },
+  { speaker: "K :", before: "Ich habe Grösse M. Was ", after: " die Jacke?", answers: ["kostet"], display: "kostet" },
+  { speaker: "V :", before: "Möchten Sie sie ", after: "?", answers: ["anprobieren", "probieren"], display: "anprobieren" },
+  { speaker: "K :", before: "Hm, sie ist leider zu ", after: ". Haben Sie eine grössere?", answers: ["eng", "klein", "gross"], display: "eng / klein" },
+  { speaker: "V :", before: "Die ", after: " Ihnen gut!", answers: ["steht", "passt"], display: "steht / passt" },
+  { speaker: "K :", before: "Super! Ich ", after: " sie. Wo kann ich bezahlen?", answers: ["nehme", "kaufe"], display: "nehme / kaufe" },
+];
+
+const oddData = [
+  { words: ["der Schläger", "das Netz", "der Helm", "die Buchhandlung", "die Fußballschuhe"], correct: 3, explanation: "Tous les autres sont des équipements de sport." },
+  { words: ["kochen", "backen", "braten", "kennenlernen", "dazugeben"], correct: 3, explanation: "Les autres sont des verbes de cuisine." },
+  { words: ["traurig", "wütend", "sauer", "pünktlich", "enttäuscht"], correct: 3, explanation: "Les autres expriment des états émotionnels négatifs." },
+  { words: ["der Krimi", "die Biografie", "das Märchen", "das Trikot", "der Liebesroman"], correct: 3, explanation: "Les autres sont des genres littéraires." },
+  { words: ["sparen", "verdienen", "bezahlen", "entdecken", "ausgeben"], correct: 3, explanation: "Les autres sont des verbes liés à l'argent." },
+];
+
+const tfpData = [
+  { text: "Man kann Volleyball alleine spielen.", correct: "F", justification: "Volleyball spielt man im Team (2 Mannschaften)." },
+  { text: "Ein Schülerjob hilft, wenn man pleite ist.", correct: "R", justification: "Man verdient Geld und ist nicht mehr pleite." },
+  { text: "Einen Austausch macht man normalerweise mit der ganzen Klasse.", correct: "F", justification: "Man geht allein oder zu zweit zu einer Gastfamilie." },
+  { text: "Ein Krimi erzählt immer von Liebe und Romantik.", correct: "F", justification: "Ein Krimi ist ein Kriminalroman — Spannung, nicht Liebe." },
+  { text: "Um einen Preis bei einer Castingshow zu gewinnen, braucht man Talent.", correct: "M", justification: "Talent hilft, aber man braucht auch Mut und Disziplin." },
+  { text: "Wenn man Mülltrennung macht, ist man umweltbewusst.", correct: "R", justification: "Mülltrennung = ökologisches Bewusstsein." },
+];
+
+// ─── STATE ──────────────────────────────────────────────────────────────────
+let totalPoints = 0;
+
+// ─── BUILD UI ───────────────────────────────────────────────────────────────
+
+function normalize(s) {
+  return s.trim().toLowerCase()
+    .replace(/ä/g,"a").replace(/ö/g,"o").replace(/ü/g,"u")
+    .replace(/é|è|ê|ë/g,"e").replace(/à|â/g,"a").replace(/î|ï/g,"i")
+    .replace(/ô/g,"o").replace(/ù|û/g,"u").replace(/ç/g,"c")
+    .replace(/[^a-z0-9 '\/\-]/g,"");
+}
+
+function buildVocab() {
+  const tbody = document.getElementById('vocab-body');
+  vocabData.forEach((item, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="de-word">${item.de}</td>
+      <td><input type="text" id="vocab-${i}" placeholder="…" autocomplete="off" spellcheck="false"></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function buildAnagrams() {
+  const c = document.getElementById('anagram-container');
+  anagramData.forEach((item, i) => {
+    c.innerHTML += `
+      <div class="anagram-item">
+        <span class="anagram-num">${i+1}.</span>
+        <span class="anagram-scrambled">${item.scrambled}</span>
+        <span class="arrow">→</span>
+        <input type="text" id="anagram-${i}" autocomplete="off" spellcheck="false" placeholder="${'_'.repeat(item.display.length)}">
+        <div class="anagram-clue">${item.clue}</div>
+      </div>`;
+  });
+}
+
+function buildMatch() {
+  const c = document.getElementById('match-container');
+  let html = '<div>';
+  matchData.forEach((item, i) => {
+    let opts = '<option value="">—</option>';
+    matchOptions.forEach(o => { opts += `<option value="${o.val}">${o.label}</option>`; });
+    html += `<div class="match-item">
+      <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.82rem;color:var(--ink);min-width:1.4rem">${i+1}.</span>
+      <span style="flex:1;font-size:0.88rem">${item.word}</span>
+      <select id="match-${i}">${opts}</select>
+    </div>`;
+  });
+  html += '</div>';
+  c.innerHTML = html;
+}
+
+function buildDefs() {
+  const c = document.getElementById('def-container');
+  defData.forEach((item, i) => {
+    c.innerHTML += `<div class="fill-item">
+      <span class="fill-num">${i+1}.</span>
+      <span class="fill-text">${item.prompt} →</span>
+      <input type="text" id="def-${i}" autocomplete="off" spellcheck="false" placeholder="…">
+    </div>`;
+  });
+}
+
+function buildAntonyms() {
+  const tbody = document.getElementById('antonym-body');
+  antonymData.forEach((item, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${item.word}</td>
+      <td><input type="text" id="ant-${i}" autocomplete="off" spellcheck="false" placeholder="…"></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function buildSentences() {
+  const c = document.getElementById('sentence-container');
+  sentenceData.forEach((item, i) => {
+    c.innerHTML += `<div class="sentence-item">
+      <span class="sentence-num">${i+1}.</span>
+      ${item.before}<input type="text" id="sent-${i}" autocomplete="off" spellcheck="false" placeholder="…">${item.after}
+    </div>`;
+  });
+}
+
+function buildFreewrite() {
+  const c = document.getElementById('freewrite-container');
+  freewriteData.forEach((item, i) => {
+    c.innerHTML += `
+      <div style="margin-bottom:1rem">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--orange);margin-bottom:0.3rem;font-size:0.85rem">${i+1}. <em style="color:var(--ink)">${item.word}</em> <span style="color:var(--muted);font-weight:400;font-size:0.78rem">(${item.hint})</span></div>
+        <textarea class="open-area" id="fw-${i}" placeholder="Schreib einen Satz auf Deutsch…" rows="2" style="min-height:56px"></textarea>
+      </div>`;
+  });
+}
+
+function buildDialogue() {
+  const c = document.getElementById('dialogue-container');
+  let inputIdx = 0;
+  dialogueData.forEach((item, i) => {
+    if (!item.input) {
+      c.innerHTML += `<div class="dialogue-item">
+        <span class="dialogue-speaker">${item.speaker}</span>
+        <span class="dialogue-text">${item.fixed}</span>
+      </div>`;
+    } else {
+      c.innerHTML += `<div class="dialogue-item">
+        <span class="dialogue-speaker">${item.speaker}</span>
+        <span class="dialogue-text">${item.before}<input type="text" id="dial-${i}" autocomplete="off" spellcheck="false" placeholder="…">${item.after}</span>
+      </div>`;
+    }
+  });
+}
+
+function buildOdd() {
+  const c = document.getElementById('odd-container');
+  oddData.forEach((item, i) => {
+    let pills = item.words.map((w, wi) =>
+      `<span class="odd-word" onclick="selectOdd(${i},${wi})" id="odd-${i}-${wi}">${w}</span>`
+    ).join('');
+    c.innerHTML += `<div class="odd-item" id="odd-item-${i}">
+      <div class="odd-num">${i+1}.</div>
+      <div class="odd-words">${pills}</div>
+      <div class="odd-explain-label">→ Explication :</div>
+      <input class="odd-explain" type="text" id="odd-exp-${i}" placeholder="Pourquoi ce mot est-il l'intrus ?" autocomplete="off">
+    </div>`;
+  });
+}
+
+const oddSelections = {};
+function selectOdd(itemIdx, wordIdx) {
+  oddSelections[itemIdx] = wordIdx;
+  oddData[itemIdx].words.forEach((_, wi) => {
+    const el = document.getElementById(`odd-${itemIdx}-${wi}`);
+    el.className = 'odd-word' + (wi === wordIdx ? ' selected-odd' : '');
+  });
+}
+
+function buildTFP() {
+  const c = document.getElementById('tfp-container');
+  tfpData.forEach((item, i) => {
+    c.innerHTML += `<div class="tfp-item">
+      <span class="tfp-num">${i+1}.</span>
+      <span class="tfp-text">${item.text}</span>
+      <div class="tfp-buttons">
+        <button class="tfp-btn" id="tfp-${i}-R" onclick="selectTFP(${i},'R')">R</button>
+        <button class="tfp-btn" id="tfp-${i}-F" onclick="selectTFP(${i},'F')">F</button>
+        <button class="tfp-btn" id="tfp-${i}-M" onclick="selectTFP(${i},'M')">M</button>
+      </div>
+      <div class="tfp-justify">
+        <input type="text" id="tfp-just-${i}" placeholder="Justification…" autocomplete="off">
+      </div>
+    </div>`;
+  });
+}
+
+const tfpSelections = {};
+function selectTFP(i, val) {
+  tfpSelections[i] = val;
+  ['R','F','M'].forEach(v => {
+    const btn = document.getElementById(`tfp-${i}-${v}`);
+    btn.className = 'tfp-btn' + (v === val ? ` sel-${v}` : '');
+  });
+}
+
+// ─── CHECK FUNCTIONS ─────────────────────────────────────────────────────────
+
+function updateStickyScore() {
+  let total = 0;
+  ['score-11','score-12','score-21','score-22','score-23','score-31','score-33','score-41','score-51'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      const m = el.textContent.match(/^(\d+)/);
+      if (m) total += parseInt(m[1]);
+    }
+  });
+  document.getElementById('sticky-num').textContent = total;
+}
+
+function updateProgress() {
+  const allInputs = document.querySelectorAll('input[type="text"]:not(.odd-explain):not([id^="nom"]):not([id^="classe"]), textarea.open-area');
+  const filled = [...allInputs].filter(el => el.value.trim().length > 0).length;
+  const pct = allInputs.length > 0 ? (filled / allInputs.length * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `${filled} / ${allInputs.length} réponses`;
+}
+document.addEventListener('input', updateProgress);
+
+function updateScoreBadge(id, score, total) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = `${score} / ${total}`;
+  el.className = 'score-badge ' + (score === total ? 'perfect' : score > 0 ? 'good' : 'started');
+  updateStickyScore();
+}
+
+function checkVocab() {
+  let score = 0;
+  vocabData.forEach((item, i) => {
+    const inp = document.getElementById(`vocab-${i}`);
+    const val = normalize(inp.value);
+    const ok = item.fr.some(a => normalize(a) === val || val.includes(normalize(a)) || normalize(a).includes(val) && val.length > 2);
+    inp.className = ok ? 'correct' : (inp.value.trim() ? 'incorrect' : '');
+    if (ok) score++;
+  });
+  updateScoreBadge('score-11', score, 20);
+}
+
+function revealVocab() {
+  vocabData.forEach((item, i) => {
+    const inp = document.getElementById(`vocab-${i}`);
+    if (!inp.classList.contains('correct')) {
+      inp.value = item.fr[0];
+      inp.className = 'correct';
+    }
+  });
+  updateScoreBadge('score-11', 20, 20);
+}
+
+function checkAnagrams() {
+  let score = 0;
+  anagramData.forEach((item, i) => {
+    const inp = document.getElementById(`anagram-${i}`);
+    const ok = normalize(inp.value) === normalize(item.answer);
+    inp.className = ok ? 'correct' : (inp.value.trim() ? 'incorrect' : '');
+    if (ok) score++;
+  });
+  updateScoreBadge('score-12', score, 5);
+}
+
+function revealAnagrams() {
+  anagramData.forEach((item, i) => {
+    const inp = document.getElementById(`anagram-${i}`);
+    inp.value = item.display;
+    inp.className = 'correct';
+  });
+  updateScoreBadge('score-12', 5, 5);
+}
+
+function checkMatch() {
+  let score = 0;
+  matchData.forEach((item, i) => {
+    const sel = document.getElementById(`match-${i}`);
+    const ok = sel.value === item.correct;
+    sel.className = ok ? 'correct' : (sel.value ? 'incorrect' : '');
+    if (ok) score++;
+  });
+  updateScoreBadge('score-21', score, 8);
+}
+
+function revealMatch() {
+  matchData.forEach((item, i) => {
+    const sel = document.getElementById(`match-${i}`);
+    sel.value = item.correct;
+    sel.className = 'correct';
+  });
+  updateScoreBadge('score-21', 8, 8);
+}
+
+function checkDefs() {
+  let score = 0;
+  defData.forEach((item, i) => {
+    const inp = document.getElementById(`def-${i}`);
+    const val = normalize(inp.value);
+    const ok = item.answers.some(a => normalize(a) === val || val.includes(normalize(a).replace(/^(der|die|das|ein|eine) /,'')));
+    inp.className = ok ? 'correct' : (inp.value.trim() ? 'incorrect' : '');
+    if (ok) score++;
+  });
+  updateScoreBadge('score-22', score, 6);
+}
+
+function revealDefs() {
+  defData.forEach((item, i) => {
+    const inp = document.getElementById(`def-${i}`);
+    inp.value = item.display;
+    inp.className = 'correct';
+  });
+  updateScoreBadge('score-22', 6, 6);
+}
+
+function checkAntonyms() {
+  let score = 0;
+  antonymData.forEach((item, i) => {
+    const inp = document.getElementById(`ant-${i}`);
+    const ok = item.answers.some(a => normalize(a) === normalize(inp.value));
+    inp.className = ok ? 'correct' : (inp.value.trim() ? 'incorrect' : '');
+    if (ok) score++;
+  });
+  updateScoreBadge('score-23', score, 8);
+}
+
+function revealAntonyms() {
+  antonymData.forEach((item, i) => {
+    const inp = document.getElementById(`ant-${i}`);
+    inp.value = item.display;
+    inp.className = 'correct';
+  });
+  updateScoreBadge('score-23', 8, 8);
+}
+
+function checkSentences() {
+  let score = 0;
+  sentenceData.forEach((item, i) => {
+    const inp = document.getElementById(`sent-${i}`);
+    const ok = item.answers.some(a => normalize(a) === normalize(inp.value));
+    inp.className = ok ? 'correct' : (inp.value.trim() ? 'incorrect' : '');
+    if (ok) score++;
+  });
+  updateScoreBadge('score-31', score, 10);
+}
+
+function revealSentences() {
+  sentenceData.forEach((item, i) => {
+    const inp = document.getElementById(`sent-${i}`);
+    inp.value = item.display;
+    inp.className = 'correct';
+  });
+  updateScoreBadge('score-31', 10, 10);
+}
+
+function checkDialogue() {
+  let score = 0, total = 0;
+  dialogueData.forEach((item, i) => {
+    if (!item.input) return;
+    total++;
+    const inp = document.getElementById(`dial-${i}`);
+    const ok = item.answers.some(a => normalize(a) === normalize(inp.value));
+    inp.className = ok ? 'correct' : (inp.value.trim() ? 'incorrect' : '');
+    if (ok) score++;
+  });
+  updateScoreBadge('score-33', score, 8);
+}
+
+function revealDialogue() {
+  dialogueData.forEach((item, i) => {
+    if (!item.input) return;
+    const inp = document.getElementById(`dial-${i}`);
+    inp.value = item.display;
+    inp.className = 'correct';
+  });
+  updateScoreBadge('score-33', 8, 8);
+}
+
+function checkOdd() {
+  let score = 0;
+  oddData.forEach((item, i) => {
+    const sel = oddSelections[i];
+    if (sel === undefined) return;
+    const ok = sel === item.correct;
+    item.words.forEach((_, wi) => {
+      const el = document.getElementById(`odd-${i}-${wi}`);
+      el.className = 'odd-word' + (wi === sel ? (ok ? ' correct-odd' : ' wrong-odd') : (wi === item.correct && !ok ? ' correct-odd' : ''));
+    });
+    if (ok) score++;
+  });
+  updateScoreBadge('score-41', score, 5);
+}
+
+function revealOdd() {
+  oddData.forEach((item, i) => {
+    item.words.forEach((_, wi) => {
+      const el = document.getElementById(`odd-${i}-${wi}`);
+      el.className = 'odd-word' + (wi === item.correct ? ' correct-odd' : '');
+    });
+    const exp = document.getElementById(`odd-exp-${i}`);
+    if (!exp.value.trim()) exp.value = item.explanation;
+  });
+  updateScoreBadge('score-41', 5, 5);
+}
+
+function checkTFP() {
+  let score = 0;
+  tfpData.forEach((item, i) => {
+    const sel = tfpSelections[i];
+    if (!sel) return;
+    const ok = sel === item.correct;
+    ['R','F','M'].forEach(v => {
+      const btn = document.getElementById(`tfp-${i}-${v}`);
+      btn.className = 'tfp-btn' + (v === sel ? (ok ? ' correct-btn' : ' wrong-btn') : (v === item.correct && !ok ? ' correct-btn' : ''));
+    });
+    if (ok) score++;
+  });
+  updateScoreBadge('score-51', score, 6);
+}
+
+function revealTFP() {
+  tfpData.forEach((item, i) => {
+    tfpSelections[i] = item.correct;
+    ['R','F','M'].forEach(v => {
+      document.getElementById(`tfp-${i}-${v}`).className = 'tfp-btn' + (v === item.correct ? ' correct-btn' : '');
+    });
+    const just = document.getElementById(`tfp-just-${i}`);
+    if (!just.value.trim()) just.value = item.justification;
+  });
+  updateScoreBadge('score-51', 6, 6);
+}
+
+// ─── RESET ───────────────────────────────────────────────────────────────────
+function resetActivity(type) {
+  if (type === 'vocab') {
+    vocabData.forEach((_, i) => { const inp = document.getElementById(`vocab-${i}`); inp.value=''; inp.className=''; });
+    updateScoreBadge('score-11', 0, 20);
+  } else if (type === 'anagram') {
+    anagramData.forEach((_, i) => { const inp = document.getElementById(`anagram-${i}`); inp.value=''; inp.className=''; });
+    updateScoreBadge('score-12', 0, 5);
+  } else if (type === 'match') {
+    matchData.forEach((_, i) => { const sel = document.getElementById(`match-${i}`); sel.value=''; sel.className=''; });
+    updateScoreBadge('score-21', 0, 8);
+  } else if (type === 'def') {
+    defData.forEach((_, i) => { const inp = document.getElementById(`def-${i}`); inp.value=''; inp.className=''; });
+    updateScoreBadge('score-22', 0, 6);
+  } else if (type === 'antonym') {
+    antonymData.forEach((_, i) => { const inp = document.getElementById(`ant-${i}`); inp.value=''; inp.className=''; });
+    updateScoreBadge('score-23', 0, 8);
+  } else if (type === 'sentence') {
+    sentenceData.forEach((_, i) => { const inp = document.getElementById(`sent-${i}`); inp.value=''; inp.className=''; });
+    updateScoreBadge('score-31', 0, 10);
+  } else if (type === 'dialogue') {
+    dialogueData.forEach((item, i) => { if (!item.input) return; const inp = document.getElementById(`dial-${i}`); inp.value=''; inp.className=''; });
+    updateScoreBadge('score-33', 0, 8);
+  } else if (type === 'odd') {
+    Object.keys(oddSelections).forEach(k => delete oddSelections[k]);
+    oddData.forEach((item, i) => { item.words.forEach((_, wi) => { document.getElementById(`odd-${i}-${wi}`).className = 'odd-word'; }); document.getElementById(`odd-exp-${i}`).value=''; });
+    updateScoreBadge('score-41', 0, 5);
+  } else if (type === 'tfp') {
+    Object.keys(tfpSelections).forEach(k => delete tfpSelections[k]);
+    tfpData.forEach((_, i) => { ['R','F','M'].forEach(v => { document.getElementById(`tfp-${i}-${v}`).className='tfp-btn'; }); document.getElementById(`tfp-just-${i}`).value=''; });
+    updateScoreBadge('score-51', 0, 6);
+  }
+  updateStickyScore();
+}
+
+// ─── WORD / CHAR COUNT ───────────────────────────────────────────────────────
+function countWords(el, counterId, min, max) {
+  const words = el.value.trim().split(/\s+/).filter(w => w.length > 0).length;
+  const el2 = document.getElementById(counterId);
+  el2.textContent = `${words} mot(s) / ${min}–${max} recommandés`;
+  el2.className = 'char-count' + (words > max ? ' over' : '');
+}
+function countChars(el, counterId, min, max) {
+  const len = el.value.length;
+  const el2 = document.getElementById(counterId);
+  el2.textContent = `${len} / ${min}–${max} caractères recommandés`;
+  el2.className = 'char-count' + (len > max ? ' over' : '');
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+buildVocab();
+buildAnagrams();
+buildMatch();
+buildDefs();
+buildAntonyms();
+buildSentences();
+buildFreewrite();
+buildDialogue();
+buildOdd();
+buildTFP();
+updateProgress();
+</script>
+</body>
+</html>
